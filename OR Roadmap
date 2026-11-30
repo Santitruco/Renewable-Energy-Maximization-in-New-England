@@ -1,0 +1,12 @@
+OR Project: (Python Colab)
+Title: Solar Energy Production & Transport 
+Primal Maximization: Renewable Production.
+Dual Minimization: Resource Minimization.
+Roadmap:
+1. File & Data Collection
+2. Create Github & Start code 
+3. Use Python and Claude to code
+3.1 Iteratively add code as the evolving capabilities and scope of our data become clear
+3.2 Figure out if there is a single optimum, and if there are multiple figure out which one we'll move forward with.
+3.3 Make graphs and visualizations for the project, both to understand and to verify
+4. Write up project Report and Slides (Include information on the dual problem & shadow prices).
