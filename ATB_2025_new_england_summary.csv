@@ -1,0 +1,11 @@
+technology_atb,techdetail,techdetail2,value_year,recovery_years,CAPEX_$/kW,OCC_$/kW,FixedOM_$/kW-yr,VarOM_$/MWh,capacity_factor,heat_rate_MMBtu/MWh,fuel_$/MWh
+Biopower,Dedicated,Biopower,2025,30,5484.177,4816.556,174.624,5.588,0.6,,
+Hydropower,NPD5,NPD 5,2025,30,9780.014,9107.0,168.0,,0.47,,
+LandbasedWind,Class4,Wind Turbine Technology 1,2025,30,1871.732,1669.972,40.737,,0.441,,
+NaturalGas_FE,NG 2-on-1 Combined Cycle (H-Frame),H-Frame CC,2025,30,1354.001,1128.7,30.2,2.0,,6.1,
+OffShoreWind,Class3,Fixed-Bottom,2025,30,6057.701,4305.16,87.026,,0.464,,
+Pumped Storage Hydropower,NatlClass3,Pumped Storage Hydropower,2025,30,3236.068,3055.4,20.98,0.61,,,
+Utility-Scale Battery Storage,4Hr Battery Storage,Lithium Ion - 4 Hr,2025,30,1396.725,1246.824,49.873,,,,
+UtilityPV,Class5,Tracking PV,2025,30,1465.492,1246.74,23.912,,0.264,,
+NaturalGas_FE,NG Combustion Turbine (F-Frame),Combustion Turbine,2025,30,1328.85,1105.8,26.6,8.5,,9.717,
+Nuclear,Nuclear - Large,Nuclear,2030,60,7871.437,5750.0,143.912,2.8,0.93,10.497,10.182
