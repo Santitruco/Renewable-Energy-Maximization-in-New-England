@@ -9,4 +9,4 @@ under the most generous budget caps, would increase deliverables by approx. 142%
 and figures. Under all budget caps, it remains true that an optimized mix to maximize renewable energy
 production would emphasize onshore wind within the supply.
 Code is in Python.
-Contributors: Santiago del Moral Zachary Dihel Yu-Chieh Chen 
+Contributors: Santiago Del Moral, Zachary Dihel, Yu-Chieh Chen.
