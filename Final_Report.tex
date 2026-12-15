@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{caption}
+\usepackage{siunitx}
+
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\large\bfseries\itshape}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.3em}
+
+\newcommand{\chg}{\mathit{ch}}
+\newcommand{\dis}{\mathit{dis}}
+\newcommand{\soc}{\mathit{soc}}
+\newcommand{\thm}{\mathit{th}}
+\newcommand{\constraint}[1]{\par\medskip\underline{#1}}
+
+\title{\textbf{Renewable Energy Maximization in New England}}
+\author{Zachary Dihel \and Yu-Chieh Chen \and Santiago del Moral}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+% =====================================================================
+\section{Executive Summary}
+
+Our LP focuses on the problem of renewable energy generation in the New England region. The core question being how best to optimize the production of renewable energy, focusing on solar, wind and battery sources. Working within seven specific constraints our conclusion found that wind energy should be first exclusively prioritized up to its feasible capacity constraint, subsequently solar energy should be implemented up until the capacity ceiling is reached, followed then by battery. A renewable mix in this form, under the most generous budget caps, would increase deliverables by approx.\ 142\%, from 12.3~TWh to 29.6~TWh, and account for 25.7\% of total energy demand for the region, using ATB as the basis for data and figures. Under all budget caps, it remains true that an optimized mix to maximize renewable energy production would emphasize onshore wind within the supply.
+
+% =====================================================================
+\section{Introduction}
+
+This project and model engages with the question of renewable energy within our home region of New England. Energy economics is a domain of perpetual importance, and recent history (and future trends) were on our mind when considering which questions could stand to benefit from a study in optimization. Recent crises of COVID-19, the Iran War and ongoing effects of climate change have forced energy to be a prominent issue in many of our generations' minds, with the hope being to reimagine how our production and usage of energy can find new, healthier opportunities.
+
+Change starts at home, and we felt it made sense to focus our attention on New England's utilization of renewable energy within its grid, and what areas of improvement might exist. As a region, New England is also interesting to consider due to its ecological profile; compared to other regions of the country (midwest, west coast, etc.) New England's natural resources and land characteristics are more challenging to develop. Its trademark ecological features are its 3,000+ mile rocky coastline and its dense evergreen forests, neither of which lends itself to straightforward land usage. These features lead to interesting challenges when devising how renewable energy infrastructure should look in the region, primarily how can land like this be best utilized for production?
+
+We decided to focus on three specific areas of renewable production: wind, solar and battery storage. We reasoned that solar continues to be the fastest growing renewable source in the country, while wind remains the highest energy producer of all renewable sources. Batteries felt natural to include as a consideration of how energy from these sources is oftentimes stored and transferred for use at different times. Outside the scope of our study include nuclear, biomass, hydroelectric, and imported renewable sources. Nuclear power does have a presence in the region with two plants, one in Waterford, CT and another in Seabrook, NH; the energy produced from nuclear is quite significant for the region (roughly 25\% of supply), but it is very, very unlikely that we would see popular support for nuclear expansion as part of energy development in the region. The other sources we considered out of scope generally have a minimal presence within the currently existing grid, which is not to say that expansion of those sources is meaningless, but that wind and solar currently have much more deeply entrenched infrastructure and support as of now.
+
+% =====================================================================
+\section{Optimization Model}
+
+Our model approaches energy on an annual hourly basis for a given year, meaning our objective is to maximize renewable energy produced for every hour in the year. And focusing only on New England, so it is a single region hourly model with $T = 8{,}760$ time moments, objective function is as follows:
+\begin{equation*}
+\max\; Z = \sum_{t\in T}\Big[\, g_{s,t} + g_{w,t} + g_{o,t} + \left(S_t + W_t - u_t\right) - \chg_t + \dis_t \Big]
+\end{equation*}
+
+Our decision variables are broken into two different categories: investment decisions, which are made one time, and operating decisions, which are made every hour, for 14 total variable types used in the objective and constraints; because this model looks at hourly conditions for an entire year, the total variables in the full model are 96,363 ($8{,}760\text{ hrs}\times 11\text{ hourly vars} + \text{investment decisions}$). All investment variables are in units of megawatts (MW), and all hourly variables are in units of megawatt hours (MWh). Below is a table listing all decision variables, their definition, and which formula(s) they are relevant for:
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{>{\centering\arraybackslash}p{2.2cm} L L}
+\toprule
+\textbf{Variable} & \textbf{Definition} & \textbf{Used in} \\
+\midrule
+\multicolumn{3}{l}{\textit{Investment decisions}} \\
+\midrule
+$x_s$ & New solar capacity & Constraints 1, 2, 7 \\
+$x_w$ & New wind capacity & Constraints 1, 2, 7 \\
+$P_b$ & New (4\,hr) battery & Constraints 1, 6, 7 \\
+\midrule
+\multicolumn{3}{l}{\textit{Operation decisions}} \\
+\midrule
+$g_{s,t}$ & Delivered solar power & Objective, Constraints 2, 3, 6 \\
+$g_{w,t}$ & Delivered onshore wind power & Objective, Constraints 2, 3, 6 \\
+$g_{o,t}$ & Delivered offshore wind power & Objective, Constraints 2, 3, 6 \\
+$c_{s,t}$ & Curtailed solar power & Constraint 2 \\
+$c_{w,t}$ & Curtailed onshore wind power & Constraint 2 \\
+$c_{o,t}$ & Curtailed offshore wind power & Constraint 2 \\
+$u_t$ & Pre-existing solar and wind power curtailed & Objective, Constraints 3, 5, 6 \\
+$\chg_t$ & Battery charge & Objective, Constraints 3, 6 \\
+$\dis_t$ & Battery discharge & Objective, Constraints 3, 6 \\
+$\soc_t$ & Battery state-of-charge & Constraint 6 \\
+$\thm_t$ & Generated thermal power & Constraints 3, 4 \\
+\bottomrule
+\end{tabularx}
+\caption*{Decision variables}
+\end{table}
+
+A few definitions are in order. ``Curtailment'' as used in $c_{s,t}$, $c_{w,t}$, $c_{o,t}$, and $u_t$ refers to energy that has been generated, but goes unused. In the context of wind and solar it's easiest to think of this as the times of day where power is being generated by those sources, however the grid is already meeting demand. Solar and wind are still generating power, due simply to the fact you cannot stop the wind from blowing or the sun from shining, but with no demand left to satisfy, the energy is unused, or, curtailed. ``Thermal'' as used in $\thm_t$ refers to traditional fossil fuel sources of energy. Gas, oil and coal are lumped together into this term (though gas is most popular for the region), which mainly acts as a balancing term within this model --- for any amount of hourly demand that is unable to be met by our various renewable sources, thermal acts as the term that equalizes supply with demand.
+
+Our model uses seven total constraints during its process of optimization. Below is a one-by-one walkthrough of each constraint's formulation and its practical meaning for our objective.
+
+\constraint{Constraint 1: Budget}
+\begin{equation*}
+a_s x_s + a_w x_w + a_b P_b \le B,
+\end{equation*}
+where $a_s$, $a_w$, and $a_b$ are defined as the annualized gross costs of solar, wind and batteries, respectively, and $B$ is the chosen budget level. This constraint ensures that the annualized cost of new capacity cannot exceed the yearly budget. Already built and existing plants and infrastructure are sunk costs, and are not relevant to this constraint.
+
+\constraint{Constraint 2: Resource availability}, $\forall t$
+\begin{align*}
+g_{s,t} + c_{s,t} &= CF_{s,t}\, x_s \\
+g_{w,t} + c_{w,t} &= CF_{w,t}\, x_w \\
+g_{o,t} + c_{o,t} &= CF_{o,t}\, \bar{O}
+\end{align*}
+where $CF_{s,t}$, $CF_{w,t}$, $CF_{o,t}$ stand for the capacity factors of each resource's generation, i.e.\ how much of a plant's total production capacity is being produced in a given hour, and $\bar{O}$ stands for the already committed offshore wind projects (offshore wind projects have already been planned, and so they are held fixed due to committed capacity and sunk costs). This constraint ties generation to the limitations of renewable sources, in our case the sun and wind patterns. The total amount of each energy source, both used and curtailed, must be equal to the capacities each source is capable of.
+
+\constraint{Constraint 3: Hourly energy balance}, $\forall t$
+\begin{equation*}
+g_{s,t} + g_{w,t} + g_{o,t} + \left(S_t + W_t - u_t\right) + F_t + \dis_t - \chg_t + \thm_t = D_t
+\end{equation*}
+where $S_t$ refers to pre-existing solar delivered, $W_t$ refers to pre-existing wind delivered, $F_t$ refers to the fixed term of other additional sources (nuclear, hydro, biomass, imports) and $D_t$ is our hourly demand term. This constraint can be understood as our demand constraint, the amount of energy being delivered hourly from all sources must exactly meet the amount of energy demanded hourly.
+
+\constraint{Constraint 4: Thermal minimum output}, $\forall t$
+\begin{equation*}
+\thm_t \ge \theta
+\end{equation*}
+This constraint establishes a minimum floor which thermal cannot go below, $\theta$. This floor has to exist, otherwise the model will assume that the \emph{complete} hourly supply can be met with renewable sources. $\theta$ is a fixed figure, established as 1,399~MW from the EIA-930 hourly data, as the hourly needs of thermal will vary, but this model without thermal would be far removed from our real energy grid profile.
+
+\constraint{Constraint 5: Existing curtailment limit}, $\forall t$
+\begin{equation*}
+0 \le u_t \le S_t + W_t
+\end{equation*}
+This constraint establishes that existing solar and wind can be curtailed, but curtailment cannot exceed the amount of existing solar and wind that has been delivered.
+
+\constraint{Constraint 6: Battery operations}, $\forall t$, with $\eta_c = \eta_d = \sqrt{0.85}$
+\begin{gather*}
+\soc_t = \soc_{t-1} + \eta_c\, \chg_t - \frac{\dis_t}{\eta_d}, \qquad \soc_0 = \soc_{8760} \\
+\soc_t \le 4P_b, \qquad \chg_t \le P_b, \qquad \dis_t \le P_b \\
+\chg_t \le g_{s,t} + g_{w,t} + g_{o,t} + \left(S_t + W_t - u_t\right)
+\end{gather*}
+These three lines establish the conditions of batteries within this model. First line describes the battery as an inventory, where today's charge must equal yesterday's charge, plus inflows of energy, minus outflows of energy; additionally, the state of charge at the beginning of the year must equal the state of charge at the end of the year, so there is not ``free'' energy overflowed into the model. The second line explains that batteries operate on a 4 hour charge capacity, and cannot charge or discharge more energy than what is stored. The final line specifies that energy from the batteries can only come from renewable sources, so as not to ``greenwash'' thermal sources. Essentially the battery component of our model is exclusively used for energy generated from renewables.
+
+\constraint{Constraint 7: Capacity caps}
+\begin{equation*}
+x_s \le U_s, \qquad x_w \le U_w, \qquad P_b \le 1{,}295, \qquad 4P_b \le 4{,}425
+\end{equation*}
+This constraint limits the amount of new renewable capacity by what is available via zoning, siting, and other limits established via local ordinances, limits that are not specifically found in the budget. Information on these caps come from regional energy commissions' proposed projects and forecasts. $U_s = 1{,}051$~MW established by EIA-860 planned project data, up to $U_s = 6{,}708$~MW as determined in the expanded case. $U_w = 1{,}735$~MW as a simple doubling of existing onshore fleet, along with $U_w = 0$~MW and $U_w = 100$~MW as additional caps for onshore wind determined by EIA-860 project pipeline data and Modo Energy estimate, respectively.
+
+Additionally, there is a general non-negativity constraint for the following terms:
+\begin{equation*}
+x_s,\, x_w,\, P_b,\, g_{i,t},\, c_{i,t},\, u_t,\, \chg_t,\, \dis_t,\, \soc_t,\, \thm_t \ge 0, \qquad \forall\, i \in \{s, w, o\},\; t \in T
+\end{equation*}
+
+These constraints were built out of publicly available data from both regional and national energy organizations. ISO New England, Energy Information Administration, and National Laboratory of the Rockies were all utilized to understand parameters and figures needed to perform the optimization.
+
+% =====================================================================
+\section{Verification and Methodology}
+
+We verified the whole model in three sections: the input data, the formulation and results. To ensure the accuracy of our data and results, every verification check is implemented in Python. All results are generated from our final input file (\texttt{data/lp\_inputs\_hourly.csv}). The entire workflow is fully reproducible from our GitHub repository by running \texttt{OR\_project\_Data.ipynb}, and the complete verification script (\texttt{verify\_model.py}) is provided in the Appendix.
+
+As a dense simplex tableau for the full-year model would require about 16 billion entries. Given this issue, we would break it up into three sections. First, using implementation of the two-phase simplex method, we solved the three-variable, ``toy model'' annual-average version of the model by processing each tableau one by one. Next, we solved the full hourly models for 48-hour and 168-hour time steps by using both our own implementation of the simplex method and the HiGHS solver. Lastly, we use the HiGHS dual simplex method via the SciPy platform, we solve the whole year model with 96,363 variables across 140 scenarios.
+
+\subsection{\underline{Verification checks}}
+
+{\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} L L}
+\toprule
+\textbf{Check} & \textbf{How We Ran It} & \textbf{What It Showed} \\
+\midrule
+\textbf{Scale estimation} &
+Counted variables and constraints from index sizes before solving: $3 + 11\times 8{,}760 = 96{,}363$; 78,841 constraint rows, and 17,523 variable bounds (C4, C5 and C7). &
+Above the $\sim$50,000-variable guideline, but all variables are continuous and the matrix is 99.997\% zeros (262,803 nonzeros). HiGHS solves the full year in about 2 seconds. \\
+\midrule
+\textbf{Index \& shape} &
+Script checks that every constraint row has the exact number of terms implied by the formulation (e.g., 7 in each hourly balance row, 4 in each state-of-charge row). &
+All 78,841 rows match. \\
+\midrule
+\textbf{Undeclared symbols} &
+Cross-checked every symbol in the objective and constraints against our symbol tables. &
+All symbols are defined in our specification, but in our progress report and slides $S_t$ and $W_t$ (existing solar and wind) appeared in the objective without a definition. \\
+\midrule
+\textbf{Unbound indices} &
+Confirmed every hourly constraint carries $\forall t$ and the only summation (over $t$) is in the objective. &
+All indices are bound. The first hour's state of charge links to the last hour's ($\soc_0 = \soc_{8760}$). \\
+\midrule
+\textbf{Vacuous constraints} &
+Script checks that no constraint row is empty; reviewed constant-only bounds. &
+No empty rows. One redundant bound: $P_b \le 1{,}295$ never binds because $4P_b \le 4{,}425$ already implies $P_b \le 1{,}106$. \\
+\midrule
+\textbf{Dimensional analysis} &
+Checked units on both sides of every constraint. &
+Consistent with one-hour steps ($\text{MW}\times 1\,\text{h} = \text{MWh}$). The check also showed that short test slices require a pro-rated budget ($B \times \text{hours} \div 8{,}760$); otherwise a 48-hour slice would receive a full year of budget. \\
+\bottomrule
+\end{tabularx}
+}
+
+\subsection{\underline{Checks on the Solution}}
+
+Both solvers, our simplex and HiGHS, reach the exact same objective (gap $= 0$) and the same budget shadow price in every test case:
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{L l l l l r}
+\toprule
+\textbf{Test Case} & \textbf{Size} & \textbf{Our Simplex} & \textbf{HiGHS} & \textbf{Objective} & \textbf{Budget Dual} \\
+ & & & & \textbf{(Both)} & \textbf{(Both)} \\
+\midrule
+Annual-average toy model & 3 variables & 2 pivots & --- & 6.7464 TWh & 22,437.52 \\
+48-hour slice & 531 variables & 296 pivots & 251 iterations & 69,910 MWh & 132.41 \\
+168-hour slice & 1,851 variables & 1,018 pivots & 913 iterations & 245,898 MWh & 548.06 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In terms of feasibility the budget constraint gives $102{,}875 \times 6{,}708 + 142{,}967 \times 1{,}735 + 173{,}000 \times 357.6 = \$1.000$ billion, exactly the budget; and in the hour with the most solar curtailment (Feb 28, 16:00 UTC), supply equals demand at 10,326~MWh with thermal output at its 1,399~MW floor, exactly when curtailment should occur.
+
+Delivered renewables of 29.04~TWh are 25.2\% of 2025 demand, well below the 55.5~TWh the grid could absorb with thermal at its floor.
+
+The primal and dual objectives are both 29.0444~TWh (gap $1.3\times 10^{-7}$~MWh). We also checked the complementary-slackness condition for thermal output hour by hour.
+
+Across the 25-point budget sweep, delivered renewables never fall and are concave in the budget, and the budget's shadow price never rises, as LP theory requires. In all 12 combinations of caps and capacity-factor basis in our grid, the \$2B and \$3B runs are identical: once the budget covers the cost of filling every cap (about \$1.13B for the largest caps, less for tighter ones), the caps, not the budget, limit the result.
+
+Thinking about infeasibility within our model, every run with $\theta = 2{,}716$~MW is infeasible, at every budget we tested. Instead of loosening constraints by trial and error, we traced the conflict to two constraints: the hourly balance (C3) and the thermal floor (C4). In 10 hours, demand minus fixed supply ($D_t - F_t$) is below 2,716~MW, so even with all wind and solar curtailed there is no room for 2,716~MW of thermal output. Batteries are not part of the conflict: with no battery allowed, the model still solves at $\theta = 2{,}466$~MW and is infeasible at 2,467~MW, so the system needs 250~MW of breathing room. The rule that batteries charge only from renewables, the third equation in C6, only blocks a meaningless way out: without it, the model becomes feasible by charging batteries from gas in those 10 hours. An hourly floor, $\theta_t = \min(\theta,\, D_t - F_t)$, removes the conflict.
+
+\subsection{\underline{Data checks}}
+
+\textbf{Hourly balance:} Checked that raw EIA-930 data balance (generation minus net exports equals demand) within 3~MW in every hour that has a fuel breakdown.
+
+\textbf{Cross-source totals:} For demand, gas, nuclear, and coal plus oil, EIA-930 agrees with EIA-923 plant data and ISO-NE's own data within about 5\%. Solar (1.6~TWh in EIA-930 vs.\ about 5~TWh elsewhere), because the grid operator does not meter rooftop solar.
+
+\textbf{Parameters:} Recomputing from the raw ATB and EIA-860 files gives $a_s = \$102{,}876$, $a_w = \$142{,}967$ and $a_b = \$173{,}036$ per MW-year (we used \$173,000), and caps of 1,050.5~MW of solar at the lowest scenario, but mainly using a cap of 6,708~MW; 1,295.2~MW / 4,425.2~MWh of storage, and 1,515~MW of committed offshore wind.
+
+\textbf{Wind:} EIA-930 wind exceeds EIA-923 plant data from May onward, by 0.5~TWh over the year (135~GWh in December alone), consistent with Vineyard Wind's test output being counted in EIA-930. We did not correct this; it likely makes the observed wind capacity factor (0.293) slightly high.
+
+Below are a list of decisions made or details modified resulting from our checks:
+\begin{itemize}[itemsep=0.2em, topsep=0.2em]
+  \item An early objective counted renewable energy produced rather than delivered, hiding battery losses. Charging is now subtracted and discharging added.
+  \item Without a minimum thermal output, the model could shut down all thermal generation in any hour. We added C4.
+  \item Our simplex had a Phase I bug (the artificial-variable mask also covered the right-hand-side column), found during testing.
+  \item In our progress report and slides, $S_t$ and $W_t$ appeared in the objective without a definition.
+  \item $\theta = 2{,}716$~MW made the model infeasible; diagnosed above.
+  \item Our budget grid went up to \$3B, but every run above about \$1.13B gave the same answer, so we added a fine sweep from \$0.05B to \$1.25B.
+  \item We almost built a solar-only model. It would have run without errors but capped delivered renewables at 24.1~TWh instead of 29.6, and cut winter (December--February) thermal generation by only 1.7~TWh, versus 3.5~TWh with wind.
+  \item Two data files in our repository were empty after a failed upload, and the code pointed to a local file path, so the project could not be re-run from GitHub. Both are fixed.
+  \item Our first explanation of the infeasibility blamed the battery charging rule; a test with no battery allowed showed that the conflict involves only C3 and C4.
+\end{itemize}
+
+% =====================================================================
+\section{Results}
+
+What follows is a description of the results with respect to the different new buildout variables and their relevant constraints (special focus on the different budget ranges for each basis). The C7 constraints are sourced from regional energy commissions and act as the binding constraint for each technology at their maximum buildout budget.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l L L}
+\toprule
+\textbf{Basis} & \textbf{Budget Range} & \textbf{MW built (W/S/B)} & \textbf{Renewable Energy} & \textbf{Marginal Cost} \\
+ & & \textbf{at end of range} & \textbf{TWh ($Z$)} & \textbf{(\$/MWh)} \\
+\midrule
+Wind         & \$0--248.05M        & 1,735 / 0 / 0         & 18.83 ATB / 16.67 Observed & 37--39 ATB / 56--57 Observed \\
+Wind + Solar & \$248.05M--938.13M  & 1,735 / 6,708 / 0     & 28.74 ATB / 23.73 Observed & 48--117 ATB / 80--131 Observed \\
+All          & \$938.13M--1,129.5M & 1,735 / 6,708 / 1,106 & 29.64 ATB / 24.32 Observed & 195--225 ATB / 288--377 Observed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Wind buildout is the first priority in renewable energy maximization because it corresponds to the lowest cost per MWh at \$39/MWh. Up to \$248.05M in the budget, it is focused as the only technology because it is the most cost effective input for energy maximization. At the \$248.05M budget, the budget and feasibility is set by Constraint 7 $U_w = 1{,}735$~MW. Next, from \$248.05M to \$938.13M, the basis expands to include solar, constructed up to Constraint 7 $U_s = 6{,}708$~MW. Lastly, from \$938.13M--\$1,129.5M the basis expands to include batteries and thus all of the studied renewable energy sources. Battery is constructed up until Constraint 7 $P_b \le 1{,}106.25$~MW.
+
+The range of the budget dual is due to diminishing marginal returns to construction and curtailment. As more of a given technology produces above the system's demand, curtailment will rise because the grid cannot absorb it, thus raising the \$/MWh up to the range's maximum. Battery's role in energy maximization is absorbing curtailment by charging and distributing the otherwise lost energy at other times of the day. It has an energy loss of 15\% per charge and discharge cycle thus the $\{-\chg_t + \dis_t\}$ will always be negative, but it will also reduce the $u_t$ term.
+
+% =====================================================================
+\section{Analysis}
+
+The biggest takeaway of the results is that wind buildout maxes out first and solar buildout second are key in an energy maximization sense, and battery storage helps diminish curtailment. These results are for New England in aggregate terms, however, it is important to note that budgets and estimates will differ from state to state in actual buildout. For example, most of the off-shore energy buildout that can be achieved will correspond to Maine, so it is entirely possible that the region will build out a mix of all three technologies because it is optimal to do so at the state level but not at the regional level.
+
+Beyond the aggregation, different variations of the objective function could also determine different solution sets. The original scope of this project concerned solely solar energy production maximization, and it was expanded to paint a more fleshed out picture of the region's energy economics. In that same vein, the model could have been expanded to a goal programming model that simultaneously maximizes energy production and minimizes expenditure. This variation would more heavily emphasize battery storage since it allows for profitable energy arbitrage in addition to the curtailment to renewable energy. This would be more in line with current industry practice that combines generation with storage to mitigate both the financial and energetic costs of curtailment, as opposed to this model that only considers the energetic cost of curtailment.
+
+Ultimately our study finds that there is an energy mix profile for New England that can better maximize the role of renewable sources within the region's grid. It is beyond our scope to predict whether the needed adjustments in budget and allocation will take place to allow for this optimization to occur, however our results demonstrate that there is room in the regional grid to allow it to happen.
+
+% =====================================================================
+\section{Appendices}
+
+\subsection{\underline{Use of AI tools}}
+
+We used Claude (Anthropic) extensively throughout this project. Our team chose the problem, the technologies in scope and the scenarios, collected the source data files, wrote the report, and built the presentation with minimal AI usage.
+
+We relied on AI for assistance with writing the Python code in order to run our two-phase simplex solver, to help build and define the model with correct variables and constraints, the scripts for our three simplex variations (toy model, hourly model, annual model), the verification script, as well as a separate data preparation notebook for cleaning and cross-checks. AI was used to help cross-check data and figures with hourly data from our EIA-923 and ISO-NE datasets. A handful of visuals on our presentation slides were also made with the help of AI and based on our data sources. And finally, AI was used to convert final report to LaTeX formatting.
+
+We did not rely on the AI's judgment to confirm correctness. We re-ran the code ourselves in Colab and reproduced the reported results, and every check in this section is a deterministic test whose code is in the appendix. All code is present on our GitHub repository for any future replication or verification purposes.
+
+\subsection{Data}
+
+\texttt{ISNE2025.xlsx} --- provided demand, nuclear, hydro, biomass, pumped storage, net imports, existing solar and wind; cross checked with \texttt{2025\_daygenbyfuel.xlsx} and \texttt{2025\_smd\_hourly.xlsx}.
+
+EIA-860 files provide capacities of energy types.
+
+\subsection{GitHub}
+
+\url{https://github.com/Santitruco/Renewable-Energy-Maximization-in-New-England.git}
+
+\end{document}
